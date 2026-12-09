@@ -372,6 +372,16 @@ Page
                 title: qsTr("Welcome to OBDFish")
             }
 
+            Label
+            {
+                visible: bluetoothError !== ""
+                x: Theme.horizontalPageMargin
+                width: parent.width - 2 * Theme.horizontalPageMargin
+                wrapMode: Text.Wrap
+                color: Theme.highlightColor
+                text: qsTr("Bluetooth is not available: %1").arg(bluetoothError)
+            }
+
             Image
             {
                 visible: true
@@ -463,6 +473,7 @@ Page
             {
                 width: parent.width
                 text: qsTr("Start Scanning...")
+                enabled: bluetoothError === ""
                 visible: !bBluetoothScanning && !bConnecting && !(currentDevice && currentDevice.connected)
                 onClicked:
                 {                    
