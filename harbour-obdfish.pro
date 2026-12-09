@@ -14,8 +14,7 @@ TARGET = harbour-obdfish
 
 CONFIG += sailfishapp
 
-QMAKE_CXXFLAGS += -std=c++0x
-QMAKE_LFLAGS += -std=c++0x
+CONFIG += c++11
 
 DEFINES += APP_VERSION=\"\\\"$${VERSION}\\\"\"
 
@@ -76,4 +75,4 @@ DISTFILES += \
     qml/obd_error.png \
     rpm/harbour-obdfish.changes
 
-unix: PKGCONFIG += KF5BluezQt
+unix: PKGCONFIG += KF$${QT_MAJOR_VERSION}BluezQt

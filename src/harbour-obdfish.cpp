@@ -25,9 +25,15 @@
 #include "projectsettings.h"
 #include "plotwidget.h"
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <BluezQt/Manager>
+#include <BluezQt/InitManagerJob>
+#include <BluezQt/PendingCall>
+#else
 #include <KF5/BluezQt/bluezqt/manager.h>
 #include <KF5/BluezQt/bluezqt/initmanagerjob.h>
 #include <KF5/BluezQt/bluezqt/pendingcall.h>
+#endif
 
 int main(int argc, char *argv[])
 {
