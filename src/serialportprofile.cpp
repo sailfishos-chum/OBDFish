@@ -1,7 +1,10 @@
 #include "serialportprofile.h"
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <BluezQt/Device>
+#else
 #include <KF5/BluezQt/bluezqt/device.h>
-//#include <BluezQt/Device>
+#endif
 #include <QCoreApplication>
 #include <QDBusConnection>
 #include <QDBusObjectPath>
@@ -67,7 +70,11 @@ SerialPortProfile::newConnection(BluezQt::DevicePtr device,
     connect(m_socket.data(), &QLocalSocket::readyRead, this, &SerialPortProfile::socketReadyRead);
     connect(
                 m_socket.data(), &QLocalSocket::disconnected, this, &SerialPortProfile::socketDisconnected);
+#if QT_VERSION >= QT_VERSION_CHECK(5, 15, 0)
+    connect(m_socket.data(), &QLocalSocket::errorOccurred, this, &SerialPortProfile::errorSocket);
+#else
     connect(m_socket.data(), static_cast<void(QLocalSocket::*)(QLocalSocket::LocalSocketError)>(&QLocalSocket::error), this, &SerialPortProfile::errorSocket);
+#endif
 
 
     request.accept();

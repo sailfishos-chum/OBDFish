@@ -25,40 +25,49 @@
 #include "projectsettings.h"
 #include "plotwidget.h"
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <BluezQt/Manager>
+#include <BluezQt/InitManagerJob>
+#include <BluezQt/PendingCall>
+#else
 #include <KF5/BluezQt/bluezqt/manager.h>
 #include <KF5/BluezQt/bluezqt/initmanagerjob.h>
 #include <KF5/BluezQt/bluezqt/pendingcall.h>
+#endif
 
 int main(int argc, char *argv[])
 {
     QScopedPointer<QGuiApplication> app(SailfishApp::application(argc, argv));
     app->setApplicationVersion(QString(APP_VERSION));
 
+    // Without Bluetooth the app still starts; the main page shows bluetoothError and the Bluetooth parts stay off.
+    QString bluetoothError;
     BluezQt::Manager *manager = new BluezQt::Manager();
     BluezQt::InitManagerJob *initJob = manager->init();
     initJob->exec();
 
+    SerialPortProfile *profile = new SerialPortProfile(app.data());
     if (initJob->error()) {
         qWarning() << "Error initializing manager:" << initJob->errorText();
-        return 1;
+        bluetoothError = initJob->errorText();
+    } else {
+        BluezQt::PendingCall *spp = manager->registerProfile(profile);
+        spp->waitForFinished();
+
+        if (spp->error()) {
+            qWarning() << "Error registering profile" << spp->errorText();
+            bluetoothError = spp->errorText();
+        } else {
+            qDebug() << "Profile registered";
+        }
     }
-
-    auto profile = new SerialPortProfile(app.data());
-    BluezQt::PendingCall *spp = manager->registerProfile(profile);
-    spp->waitForFinished();
-
-    if (spp->error()) {
-        qWarning() << "Error registering profile" << spp->errorText();
-        return 1;
-    }
-
-    qDebug() << "Profile registered";
 
     qmlRegisterType<PlotWidget,1>("harbour.obdfish", 1, 0, "PlotWidget");
     qmlRegisterType<FileWriter,1>("harbour.obdfish", 1, 0, "FileWriter");
     qmlRegisterType<ProjectSettings,1>("harbour.obdfish", 1, 0, "ProjectSettings");
     auto view = SailfishApp::createView();
     view->rootContext()->setContextProperty("obdConnection", profile);
+    view->rootContext()->setContextProperty("bluetoothError", bluetoothError);
 
     view->setSource(SailfishApp::pathTo("qml/harbour-obdfish.qml"));
     view->show();

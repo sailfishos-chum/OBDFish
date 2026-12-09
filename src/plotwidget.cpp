@@ -36,7 +36,11 @@ void PlotWidget::paint(QPainter *painter)
         int ypos = (1.0 - (i + 0.5) / NUM_SCALE_LINES) * this->height() - 1;
 
         QString text = QLocale::system().toString(v, 'g', 3);
+#if QT_VERSION >= QT_VERSION_CHECK(5, 11, 0)
+        int startX = fontMetrics.horizontalAdvance(text) + 5;
+#else
         int startX = fontMetrics.width(text) + 5;
+#endif
 
         if(startX > minX) {
             minX = startX;

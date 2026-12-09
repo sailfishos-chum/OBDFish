@@ -1,8 +1,12 @@
 #ifndef BLUETOOTHDATA
 #define BLUETOOTHDATA
 
-//#include <BluezQt/Profile>
+#include <QtGlobal>
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+#include <BluezQt/Profile>
+#else
 #include <KF5/BluezQt/bluezqt/profile.h>
+#endif
 
 #include <QLocalSocket>
 #include <QSharedPointer>
